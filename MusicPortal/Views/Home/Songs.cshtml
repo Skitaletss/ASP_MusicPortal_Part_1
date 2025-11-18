@@ -1,0 +1,74 @@
+﻿@model List<MusicPortal.Models.Song>
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["Title"];
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>@Localizer["GenreFilter"]</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="@Url.Action("Songs", "Home")"
+                       class="list-group-item list-group-item-action @(ViewBag.SelectedGenre == null ? "active" : "")">
+                        @Localizer["AllGenres"]
+                    </a>
+                    @if (ViewBag.Genres != null)
+                    {
+                        @foreach (var genre in ViewBag.Genres)
+                        {
+                            <a href="@Url.Action("Songs", "Home", new { genreId = genre.Id })"
+                               class="list-group-item list-group-item-action @(ViewBag.SelectedGenre == genre.Id ? "active" : "")">
+                                @genre.Name
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <h2>@Localizer["Songs"]</h2>
+
+        @if (Model.Any())
+        {
+            <div class="row">
+                @foreach (var song in Model)
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="card song-card">
+                            <div class="card-body">
+                                <h5 class="card-title">@song.Title</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">@song.Artist</h6>
+                                <p class="card-text">
+                                    <span class="badge bg-primary genre-badge">@song.Genre?.Name</span>
+                                    <br />
+                                    <small class="text-muted">
+                                        @Localizer["Added"]: @song.UploadDate.ToString("dd.MM.yyyy")<br />
+                                        @Localizer["User"]: @song.User?.Username
+                                    </small>
+                                </p>
+                                <a href="@Url.Action("Download", "Home", new { id = song.Id })"
+                                   class="btn btn-success btn-sm">@Localizer["Download"]</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                @Localizer["NoSongsInCategory"]
+            </div>
+        }
+    </div>
+</div>

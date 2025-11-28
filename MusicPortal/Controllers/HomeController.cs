@@ -19,29 +19,31 @@ namespace MusicPortal.Controllers
 
         public async Task<IActionResult> Index()
         {
-            ViewBag.WelcomeMessage = _localizer["Welcome"];
+            var filter = new SongFilterModel
+            {
+                Page = 1,
+                PageSize = 6,
+                SortOrder = "date_desc"
+            };
+            var (songs, totalCount) = await _repository.GetFilteredSongsAsync(filter);
 
-            var songs = await _repository.GetAllSongsAsync();
             var genres = await _repository.GetAllGenresAsync();
             ViewBag.Genres = genres;
             return View(songs);
         }
 
-        public async Task<IActionResult> Songs(int? genreId)
+        public async Task<IActionResult> Songs(SongFilterModel filter)
         {
-            List<Song> songs;
-            if (genreId.HasValue)
-            {
-                songs = await _repository.GetSongsByGenreAsync(genreId.Value);
-            }
-            else
-            {
-                songs = await _repository.GetAllSongsAsync();
-            }
+            filter.Page = filter.Page == 0 ? 1 : filter.Page;
+            filter.PageSize = 9;
 
+            var (songs, totalCount) = await _repository.GetFilteredSongsAsync(filter);
             var genres = await _repository.GetAllGenresAsync();
+
             ViewBag.Genres = genres;
-            ViewBag.SelectedGenre = genreId;
+            ViewBag.Filter = filter;
+            ViewBag.TotalCount = totalCount;
+            ViewBag.TotalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
 
             return View(songs);
         }

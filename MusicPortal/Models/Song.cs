@@ -25,4 +25,14 @@ namespace MusicPortal.Models
         public int UserId { get; set; }
         public virtual User? User { get; set; }
     }
+
+    public class SongFilterModel
+    {
+        public string? SearchString { get; set; }
+        public int? GenreId { get; set; }
+        public string? Artist { get; set; }
+        public string? SortOrder { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 6;
+    }
 }

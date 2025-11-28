@@ -8,10 +8,6 @@
     ViewData["Title"] = Localizer["Home"];
 }
 
-<div class="alert alert-info">
-    <h4>@ViewBag.WelcomeMessage</h4>
-</div>
-
 <div class="row">
     <div class="col-md-8">
         <h2>@Localizer["RecentSongs"]</h2>
@@ -19,7 +15,7 @@
         @if (Model.Any())
         {
             <div class="row">
-                @foreach (var song in Model.Take(6))
+                @foreach (var song in Model)
                 {
                     <div class="col-md-6 mb-3">
                         <div class="card song-card">
@@ -36,6 +32,12 @@
                         </div>
                     </div>
                 }
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="@Url.Action("Songs", "Home")" class="btn btn-outline-primary">
+                    @Localizer["ViewAllSongs"]
+                </a>
             </div>
         }
         else

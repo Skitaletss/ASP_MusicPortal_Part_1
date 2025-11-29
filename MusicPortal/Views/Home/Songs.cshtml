@@ -3,136 +3,66 @@
 @inject IHttpContextAccessor HttpContextAccessor
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer Localizer
+@addTagHelper MusicPortal.TagHelpers.*, MusicPortal
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
 @{
     ViewData["Title"] = Localizer["Title"];
-    var filter = ViewBag.Filter as MusicPortal.Models.SongFilterModel ?? new MusicPortal.Models.SongFilterModel();
-    var totalCount = ViewBag.TotalCount ?? 0;
-    var totalPages = ViewBag.TotalPages ?? 1;
 }
 
 <div class="row mb-4">
-    <div class="col-12">
+    <div class="col-md-12">
         <div class="card">
             <div class="card-header">
-                <h5>@Localizer["FiltersAndSorting"]</h5>
+                <h5>@Localizer["Filters"]</h5>
             </div>
             <div class="card-body">
-                <form method="get" asp-action="Songs" class="row g-3">
-                    <div class="col-md-3">
-                        <label class="form-label">@Localizer["Search"]</label>
-                        <input type="text" class="form-control" name="SearchString" value="@filter.SearchString" 
-                               placeholder="@Localizer["SearchPlaceholder"]">
-                    </div>
-
-                    <div class="col-md-2">
-                        <label class="form-label">@Localizer["Genre"]</label>
-                        <select class="form-control" name="GenreId">
-                            <option value="">@Localizer["AllGenres"]</option>
-                            @if (ViewBag.Genres != null)
-                            {
-                                @foreach (var genre in ViewBag.Genres)
-                                {
-                                    @if (filter.GenreId == genre.Id)
+                <form method="get" asp-action="Songs">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="titleFilter" class="form-label">@Localizer["SongTitle"]</label>
+                                <input type="text" id="titleFilter" name="titleFilter" class="form-control"
+                                       value="@ViewBag.TitleFilter" placeholder="@Localizer["SearchByTitle"]" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="artistFilter" class="form-label">@Localizer["Artist"]</label>
+                                <input type="text" id="artistFilter" name="artistFilter" class="form-control"
+                                       value="@ViewBag.ArtistFilter" placeholder="@Localizer["SearchByArtist"]" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="genreFilter" class="form-label">@Localizer["Genre"]</label>
+                                <select id="genreFilter" name="genreFilter" class="form-control">
+                                    <option value="">@Localizer["AllGenres"]</option>
+                                    @if (ViewBag.Genres != null)
                                     {
-                                        <option value="@genre.Id" selected>@genre.Name</option>
+                                        @foreach (var genre in ViewBag.Genres)
+                                        {
+                                            if (ViewBag.SelectedGenre == genre.Id)
+                                            {
+                                                <option value="@genre.Id" selected>@genre.Name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@genre.Id">@genre.Name</option>
+                                            }
+                                        }
                                     }
-                                    else
-                                    {
-                                        <option value="@genre.Id">@genre.Name</option>
-                                    }
-                                }
-                            }
-                        </select>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">@Localizer["ApplyFilters"]</button>
+                                <a href="@Url.Action("Songs")" class="btn btn-secondary">@Localizer["Reset"]</a>
+                            </div>
+                        </div>
                     </div>
-
-                    <div class="col-md-2">
-                        <label class="form-label">@Localizer["Artist"]</label>
-                        <input type="text" class="form-control" name="Artist" value="@filter.Artist" 
-                               placeholder="@Localizer["ArtistPlaceholder"]">
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label">@Localizer["SortBy"]</label>
-                        <select class="form-control" name="SortOrder">
-                            @if (filter.SortOrder == "date_desc")
-                            {
-                                <option value="date_desc" selected>@Localizer["NewestFirst"]</option>
-                            }
-                            else
-                            {
-                                <option value="date_desc">@Localizer["NewestFirst"]</option>
-                            }
-                            
-                            @if (filter.SortOrder == "date_asc")
-                            {
-                                <option value="date_asc" selected>@Localizer["OldestFirst"]</option>
-                            }
-                            else
-                            {
-                                <option value="date_asc">@Localizer["OldestFirst"]</option>
-                            }
-                            
-                            @if (filter.SortOrder == "title_asc")
-                            {
-                                <option value="title_asc" selected>@Localizer["TitleAZ"]</option>
-                            }
-                            else
-                            {
-                                <option value="title_asc">@Localizer["TitleAZ"]</option>
-                            }
-                            
-                            @if (filter.SortOrder == "title_desc")
-                            {
-                                <option value="title_desc" selected>@Localizer["TitleZA"]</option>
-                            }
-                            else
-                            {
-                                <option value="title_desc">@Localizer["TitleZA"]</option>
-                            }
-                            
-                            @if (filter.SortOrder == "artist_asc")
-                            {
-                                <option value="artist_asc" selected>@Localizer["ArtistAZ"]</option>
-                            }
-                            else
-                            {
-                                <option value="artist_asc">@Localizer["ArtistAZ"]</option>
-                            }
-                            
-                            @if (filter.SortOrder == "artist_desc")
-                            {
-                                <option value="artist_desc" selected>@Localizer["ArtistZA"]</option>
-                            }
-                            else
-                            {
-                                <option value="artist_desc">@Localizer["ArtistZA"]</option>
-                            }
-                            
-                            @if (filter.SortOrder == "genre_asc")
-                            {
-                                <option value="genre_asc" selected>@Localizer["GenreAZ"]</option>
-                            }
-                            else
-                            {
-                                <option value="genre_asc">@Localizer["GenreAZ"]</option>
-                            }
-                            
-                            @if (filter.SortOrder == "genre_desc")
-                            {
-                                <option value="genre_desc" selected>@Localizer["GenreZA"]</option>
-                            }
-                            else
-                            {
-                                <option value="genre_desc">@Localizer["GenreZA"]</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary me-2">@Localizer["ApplyFilters"]</button>
-                        <a href="@Url.Action("Songs")" class="btn btn-secondary">@Localizer["Reset"]</a>
-                    </div>
+                    <input type="hidden" name="sortOrder" value="@ViewBag.CurrentSort" />
                 </form>
             </div>
         </div>
@@ -140,131 +70,81 @@
 </div>
 
 <div class="row">
-    <div class="col-md-3">
-        <div class="card">
-            <div class="card-header">
-                <h5>@Localizer["GenreFilter"]</h5>
-            </div>
-            <div class="card-body">
-                <div class="list-group">
-                    @if (filter.GenreId == null)
-                    {
-                        <a href="@Url.Action("Songs", "Home")"
-                           class="list-group-item list-group-item-action active">
-                            @Localizer["AllGenres"]
-                        </a>
-                    }
-                    else
-                    {
-                        <a href="@Url.Action("Songs", "Home")"
-                           class="list-group-item list-group-item-action">
-                            @Localizer["AllGenres"]
-                        </a>
-                    }
-                    
-                    @if (ViewBag.Genres != null)
-                    {
-                        @foreach (var genre in ViewBag.Genres)
-                        {
-                            @if (filter.GenreId == genre.Id)
-                            {
-                                <a href="@Url.Action("Songs", "Home", new { GenreId = genre.Id })"
-                                   class="list-group-item list-group-item-action active">
-                                    @genre.Name
-                                </a>
-                            }
-                            else
-                            {
-                                <a href="@Url.Action("Songs", "Home", new { GenreId = genre.Id })"
-                                   class="list-group-item list-group-item-action">
-                                    @genre.Name
-                                </a>
-                            }
-                        }
-                    }
-                </div>
-            </div>
-        </div>
-
-        <div class="card mt-3">
-            <div class="card-body">
-                <h6>@Localizer["SearchResults"]</h6>
-                <p class="mb-1">@Localizer["TotalSongs"]: @totalCount</p>
-                <p class="mb-0">@Localizer["CurrentPage"]: @filter.Page @Localizer["Of"] @totalPages</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-9">
+    <div class="col-md-12">
         <h2>@Localizer["Songs"]</h2>
 
         @if (Model.Any())
         {
-            <div class="row">
-                @foreach (var song in Model)
-                {
-                    <div class="col-md-6 mb-3">
-                        <div class="card song-card">
-                            <div class="card-body">
-                                <h5 class="card-title">@song.Title</h5>
-                                <h6 class="card-subtitle mb-2 text-muted">@song.Artist</h6>
-                                <p class="card-text">
-                                    <span class="badge bg-primary genre-badge">@song.Genre?.Name</span>
-                                    <br />
-                                    <small class="text-muted">
-                                        @Localizer["Added"]: @song.UploadDate.ToString("dd.MM.yyyy")<br />
-                                        @Localizer["User"]: @song.User?.Username
-                                    </small>
-                                </p>
-                                <a href="@Url.Action("Download", "Home", new { id = song.Id })"
-                                   class="btn btn-success btn-sm">@Localizer["Download"]</a>
-                            </div>
-                        </div>
-                    </div>
-                }
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>
+                                <sort-link sort-by="title" current-sort="@ViewBag.CurrentSort"
+                                           title-filter="@ViewBag.TitleFilter" artist-filter="@ViewBag.ArtistFilter"
+                                           genre-filter="@ViewBag.SelectedGenre" page-number="@ViewBag.PaginationModel.PageNumber"
+                                           link-text="@Localizer["SongTitle"].Value">
+                                </sort-link>
+                            </th>
+                            <th>
+                                <sort-link sort-by="artist" current-sort="@ViewBag.CurrentSort"
+                                           title-filter="@ViewBag.TitleFilter" artist-filter="@ViewBag.ArtistFilter"
+                                           genre-filter="@ViewBag.SelectedGenre" page-number="@ViewBag.PaginationModel.PageNumber"
+                                           link-text="@Localizer["Artist"].Value">
+                                </sort-link>
+                            </th>
+                            <th>
+                                <sort-link sort-by="genre" current-sort="@ViewBag.CurrentSort"
+                                           title-filter="@ViewBag.TitleFilter" artist-filter="@ViewBag.ArtistFilter"
+                                           genre-filter="@ViewBag.SelectedGenre" page-number="@ViewBag.PaginationModel.PageNumber"
+                                           link-text="@Localizer["Genre"].Value">
+                                </sort-link>
+                            </th>
+                            <th>
+                                <sort-link sort-by="date" current-sort="@ViewBag.CurrentSort"
+                                           title-filter="@ViewBag.TitleFilter" artist-filter="@ViewBag.ArtistFilter"
+                                           genre-filter="@ViewBag.SelectedGenre" page-number="@ViewBag.PaginationModel.PageNumber"
+                                           link-text="@Localizer["UploadDate"].Value">
+                                </sort-link>
+                            </th>
+                            <th>@Localizer["User"].Value</th>
+                            <th>@Localizer["Actions"].Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var song in Model)
+                        {
+                            <tr>
+                                <td>@song.Title</td>
+                                <td>@song.Artist</td>
+                                <td><span class="badge bg-primary">@song.Genre?.Name</span></td>
+                                <td>@song.UploadDate.ToString("dd.MM.yyyy")</td>
+                                <td>@song.User?.Username</td>
+                                <td>
+                                    <a href="@Url.Action("Download", "Home", new { id = song.Id })"
+                                       class="btn btn-success btn-sm">@Localizer["Download"].Value</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
 
-            @if (totalPages > 1)
-            {
-                <nav aria-label="Page navigation">
-                    <ul class="pagination justify-content-center mt-4">
-                        @for (int i = 1; i <= totalPages; i++)
-                        {
-                            @if (i == filter.Page)
-                            {
-                                <li class="page-item active">
-                                    <a class="page-link" 
-                                       href="@Url.Action("Songs", new { 
-                                           Page = i, 
-                                           SearchString = filter.SearchString,
-                                           GenreId = filter.GenreId,
-                                           Artist = filter.Artist,
-                                           SortOrder = filter.SortOrder
-                                       })">@i</a>
-                                </li>
-                            }
-                            else
-                            {
-                                <li class="page-item">
-                                    <a class="page-link" 
-                                       href="@Url.Action("Songs", new { 
-                                           Page = i, 
-                                           SearchString = filter.SearchString,
-                                           GenreId = filter.GenreId,
-                                           Artist = filter.Artist,
-                                           SortOrder = filter.SortOrder
-                                       })">@i</a>
-                                </li>
-                            }
-                        }
-                    </ul>
-                </nav>
-            }
+            <div class="mt-4">
+                <pagination pagination-model="@ViewBag.PaginationModel"
+                            sort-filter-model="@ViewBag.SortFilterModel"></pagination>
+            </div>
+
+            <div class="mt-2 text-muted">
+                @Localizer["Showing"].Value @((ViewBag.PaginationModel.PageNumber - 1) * ViewBag.PaginationModel.PageSize + 1)
+                - @Math.Min(ViewBag.PaginationModel.PageNumber * ViewBag.PaginationModel.PageSize, ViewBag.PaginationModel.TotalCount)
+                @Localizer["of"].Value @ViewBag.PaginationModel.TotalCount @Localizer["songs"].Value
+            </div>
         }
         else
         {
             <div class="alert alert-info">
-                @Localizer["NoSongsInCategory"]
+                @Localizer["NoSongsInCategory"].Value
             </div>
         }
     </div>

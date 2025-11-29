@@ -1,60 +1,33 @@
-body {
+/* Стилі для сортування */
+.sort-link {
+    text-decoration: none;
+    color: inherit;
+    font-weight: bold;
+}
+
+    .sort-link:hover {
+        color: #007bff;
+        text-decoration: underline;
+    }
+
+/* Стилі для пагінації */
+.pagination {
+    margin-bottom: 0;
+}
+
+.page-item.active .page-link {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+/* Стилі для таблиці */
+.table th {
     background-color: #f8f9fa;
+    border-top: none;
 }
 
-.navbar-brand {
-    font-weight: bold;
-}
-
-.song-card {
-    transition: transform 0.2s;
-    margin-bottom: 20px;
-}
-
-    .song-card:hover {
-        transform: translateY(-5px);
-    }
-
-.genre-badge {
-    font-size: 0.8rem;
-}
-
-.validation-summary-errors {
-    color: #dc3545;
-}
-
-.field-validation-error {
-    color: #dc3545;
-    font-size: 0.875rem;
-}
-
-.input-validation-error {
-    border-color: #dc3545;
-}
-
-.upload-area {
-    border: 2px dashed #dee2e6;
-    border-radius: 5px;
-    padding: 20px;
-    text-align: center;
-    cursor: pointer;
-}
-
-    .upload-area:hover {
-        border-color: #007bff;
-    }
-
-.admin-table th {
-    background-color: #343a40;
-    color: white;
-}
-
-.user-status-active {
-    color: #28a745;
-    font-weight: bold;
-}
-
-.user-status-inactive {
-    color: #dc3545;
-    font-weight: bold;
+/* Стилі для фільтрів */
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
 }

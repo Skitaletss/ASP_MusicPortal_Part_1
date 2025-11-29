@@ -19,31 +19,44 @@ namespace MusicPortal.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var filter = new SongFilterModel
-            {
-                Page = 1,
-                PageSize = 6,
-                SortOrder = "date_desc"
-            };
-            var (songs, totalCount) = await _repository.GetFilteredSongsAsync(filter);
-
+            var songs = await _repository.GetAllSongsAsync();
             var genres = await _repository.GetAllGenresAsync();
+
             ViewBag.Genres = genres;
-            return View(songs);
+            return View(songs.Take(6).ToList());
         }
 
-        public async Task<IActionResult> Songs(SongFilterModel filter)
+        public async Task<IActionResult> Songs(string sortOrder = "title_asc",
+            string titleFilter = "", string artistFilter = "", int? genreFilter = null, int pageNumber = 1)
         {
-            filter.Page = filter.Page == 0 ? 1 : filter.Page;
-            filter.PageSize = 9;
+            var filter = new SortFilterModel
+            {
+                SortOrder = sortOrder,
+                TitleFilter = titleFilter,
+                ArtistFilter = artistFilter,
+                GenreFilter = genreFilter,
+                PageNumber = pageNumber,
+                PageSize = 6
+            };
 
-            var (songs, totalCount) = await _repository.GetFilteredSongsAsync(filter);
+            var (songs, totalCount) = await _repository.GetSongsAsync(filter);
             var genres = await _repository.GetAllGenresAsync();
 
             ViewBag.Genres = genres;
-            ViewBag.Filter = filter;
-            ViewBag.TotalCount = totalCount;
-            ViewBag.TotalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
+            ViewBag.SelectedGenre = genreFilter;
+            ViewBag.CurrentSort = sortOrder;
+            ViewBag.TitleFilter = titleFilter;
+            ViewBag.ArtistFilter = artistFilter;
+
+            var paginationModel = new PaginationModel
+            {
+                PageNumber = pageNumber,
+                PageSize = 6,
+                TotalCount = totalCount
+            };
+
+            ViewBag.PaginationModel = paginationModel;
+            ViewBag.SortFilterModel = filter;
 
             return View(songs);
         }
